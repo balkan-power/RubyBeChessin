@@ -1,7 +1,5 @@
 # RubyBeChessin
 A chess engine written in Ruby that just chesses fr.
 
-#
-
-### NOTE
+# Note:
 This engine is still in alpha development.
