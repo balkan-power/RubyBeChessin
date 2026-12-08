@@ -11,4 +11,12 @@ def find_random_move(position)
   position.legal_moves.sample
 end
 
+move = find_random_move(position)
+
+if move
+  position.make_move(move)
+else
+  puts "Game over!"
+end
+
 puts "Score: #{evaluate(position)}"
