@@ -293,8 +293,8 @@ class SetBoard
     "#{piece_placement} #{side_to_move} KQkq - 0 1"
   end
 
-  def self.starting_fen
-    # Set the starting FEN not, init the position and pass both args to from_fen()
+  def self.start_pos
+    # Set the starting FEN notation, init the position and pass both args to from_fen()
     start_fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
     position = Position.new

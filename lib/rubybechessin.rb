@@ -1,22 +1,14 @@
 require_relative "board/position"
-require_relative "board/make_move"
+require_relative "board/move"
 require_relative "board/pieces"
 require_relative "engine/evaluation"
+#require_relative "engine/search" currently unused, W.I.P.
+require_relative "engine/make_move"
+require_relative "engine/uci"
 
 # --- test output below ---
- 
-position = SetBoard.starting_fen
 
-def find_random_move(position)
-  position.legal_moves.sample
-end
+uci = UCI.new
+uci.run unless defined?(Ocran) # make sure ocran doesn't get stuck inside the UCI loop
 
-move = find_random_move(position)
-
-if move
-  position.make_move(move)
-else
-  puts "Game over!"
-end
-
-puts "Score: #{evaluate(position)}"
+# puts "Score: #{evaluate(position)}"

@@ -23,31 +23,31 @@ class Pawn
 
     # A pawn can move forward if the square is empty
     if position.board[one_forward] == "."
-      moves << MakeMove.new(from, one_forward)
+      moves << Move.new(from, one_forward)
 
       # Advance 2 squares from the starting rank
       if (from / 8) + 1 == start_rank &&
          position.board[two_forward] == "."
-        moves << MakeMove.new(from, two_forward)
+        moves << Move.new(from, two_forward)
       end
     end
 
     # Capture an enemy piece normally
     if (from % 8).positive? && position.board[left_capture] != "." && !friendly_piece?(position.board[left_capture])
-      moves << MakeMove.new(from, left_capture)
+      moves << Move.new(from, left_capture)
     end
 
     if (from % 8) < 7 && position.board[right_capture] != "." && !friendly_piece?(position.board[right_capture])
-      moves << MakeMove.new(from, right_capture)
+      moves << Move.new(from, right_capture)
     end
 
     # Capture en passant
     if position.en_passant_target == left_capture && (from % 8).positive?
-      moves << MakeMove.new(from, left_capture)
+      moves << Move.new(from, left_capture)
     end
 
     if position.en_passant_target == right_capture && (from % 8) < 7
-      moves << MakeMove.new(from, right_capture)
+      moves << Move.new(from, right_capture)
     end
 
     moves
@@ -99,7 +99,7 @@ class Knight
       # Friendly pieces block a landing square; enemies can be captured
       next if friendly_piece?(target_piece)
 
-      moves << MakeMove.new(from, to)
+      moves << Move.new(from, to)
     end
 
     moves
@@ -145,10 +145,10 @@ class Bishop
         target_piece = position.board[to]
 
         if target_piece == "."
-          moves << MakeMove.new(from, to)
+          moves << Move.new(from, to)
         else
           # Captures stop the bishop; friendly pieces cannot be captured
-          moves << MakeMove.new(from, to) unless friendly_piece?(target_piece)
+          moves << Move.new(from, to) unless friendly_piece?(target_piece)
           break
         end
 
@@ -196,9 +196,9 @@ class Rook
         target_piece = position.board[to]
 
         if target_piece == "."
-          moves << MakeMove.new(from, to)
+          moves << Move.new(from, to)
         else
-          moves << MakeMove.new(from, to) unless friendly_piece?(target_piece)
+          moves << Move.new(from, to) unless friendly_piece?(target_piece)
           break
         end
 
@@ -248,9 +248,9 @@ class Queen
         target_piece = position.board[to]
 
         if target_piece == "."
-          moves << MakeMove.new(from, to)
+          moves << Move.new(from, to)
         else
-          moves << MakeMove.new(from, to) unless friendly_piece?(target_piece)
+          moves << Move.new(from, to) unless friendly_piece?(target_piece)
           break
         end
 
@@ -307,7 +307,7 @@ class King
       target_piece = position.board[to]
 
       if target_piece == "." || !friendly_piece?(target_piece)
-        moves << MakeMove.new(from, to)
+        moves << Move.new(from, to)
       end
     end
 
@@ -323,7 +323,7 @@ class King
             square_attacked?(position, 5, attacking_color: :black) ||
             square_attacked?(position, 6, attacking_color: :black)
 
-        moves << MakeMove.new(4, 6)
+        moves << Move.new(4, 6)
       end
     end
 
@@ -340,7 +340,7 @@ class King
             square_attacked?(position, 3, attacking_color: :black) ||
             square_attacked?(position, 4, attacking_color: :black)
 
-        moves << MakeMove.new(4, 2)
+        moves << Move.new(4, 2)
       end
     end
 
@@ -356,7 +356,7 @@ class King
             square_attacked?(position, 61, attacking_color: :white) ||
             square_attacked?(position, 62, attacking_color: :white)
 
-        moves << MakeMove.new(60, 62)
+        moves << Move.new(60, 62)
       end
     end
 
@@ -373,7 +373,7 @@ class King
             square_attacked?(position, 59, attacking_color: :white) ||
             square_attacked?(position, 60, attacking_color: :white)
 
-        moves << MakeMove.new(60, 58)
+        moves << Move.new(60, 58)
       end
     end
       

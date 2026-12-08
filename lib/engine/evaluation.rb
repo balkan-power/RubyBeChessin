@@ -32,10 +32,10 @@ def evaluate(position)
       case piece
         # White pawn advance
         when "P"
-          eval_score += (rank - 1) * 2
+          eval_score += (rank - 1) * 10
         # Black pawn advance
         when "p"
-          eval_score -= (6 - rank) * 2
+          eval_score -= (6 - rank) * 10
       end
 
     end
