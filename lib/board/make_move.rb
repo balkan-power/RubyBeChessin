@@ -1,4 +1,4 @@
-class Move
+class MakeMove
   attr_reader :from, :to
 
   def initialize(from, to)

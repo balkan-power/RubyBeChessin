@@ -93,6 +93,34 @@ class Position
     is_king_safe?(move, color)
   end
 
+  # All possible legal moves
+  def legal_moves
+    moves = []
+
+    @board.each_with_index do |piece_symbol, from|
+      # Ignore empty squares
+      next if piece_symbol == "."
+
+      color = piece_symbol == piece_symbol.upcase ? :white : :black
+      next unless color == @side_to_move
+
+      piece = case piece_symbol.downcase
+              when "p" then Pawn.new(color)
+              when "n" then Knight.new(color)
+              when "b" then Bishop.new(color)
+              when "r" then Rook.new(color)
+              when "q" then Queen.new(color)
+              when "k" then King.new(color)
+              end
+
+      piece.possible_moves(self, from).each do |move|
+        moves << move if valid_move?(move)
+      end
+    end
+
+    moves
+  end
+
   def make_move(move)
     moving_piece = @board[move.from]
     previous_en_passant_target = @en_passant_target
@@ -265,7 +293,7 @@ class SetBoard
     "#{piece_placement} #{side_to_move} KQkq - 0 1"
   end
 
-  def self.start_pos
+  def self.starting_fen
     # Set the starting FEN not, init the position and pass both args to from_fen()
     start_fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
