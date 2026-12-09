@@ -27,14 +27,14 @@ def nega_max(position, depth)
   max
 end
 
-def alphaBeta(alpha, beta, depth_left)
+def alpha_beta(alpha, beta, depth_left)
   if depth_left == 0
     return quiesce(alpha, beta)
   end
   bestValue = -infinity
     for all moves
-      score = -alphaBeta( -beta, -alpha, depthleft - 1 )
-      if score > bestValue
+      score = -alpha_beta( -beta, -alpha, depth_left - 1 )
+      if score > best_value
         bestValue = score
       end
       if score > alpha
@@ -42,34 +42,38 @@ def alphaBeta(alpha, beta, depth_left)
       end
     end
     if score >= beta
-      return bestValue # fail soft beta-cutoff, existing the loop here is also fine
+      return best_value # fail soft beta-cutoff, existing the loop here is also fine
     end
   end
-  bestValue
+  best_value
 end
 
-def quiesce(alpha, beta) {
-    static_eval = evaluate();
+def quiesce(alpha, beta)
+  static_eval = evaluate()
 
-    # Stand Pat
-    int best_value = static_eval;
-    if( best_value >= beta )
-        return best_value;
-    if( best_value > alpha )
-        alpha = best_value;
+  # Stand Pat
+  best_value = static_eval
+  if best_value >= beta
+    return best_value
+  end
+  if best_value > alpha
+    alpha = best_value
+  end
 
-    until( every_capture_has_been_examined )  {
-        MakeCapture();
-        score = -Quiesce( -beta, -alpha );
-        TakeBackMove();
+  until every_capture_has_been_examined do
+    make_capture()
+    score = -quiesce(-beta, -alpha)
+    TakeBackMove();
 
-        if( score >= beta )
-            return score;
-        if( score > best_value )
-            best_value = score;
-        if( score > alpha )
-            alpha = score;
-    }
-
-    best_value;
-}
+    if score >= beta
+      return score
+    end
+    if score > best_value
+      best_value = score
+    end
+    if score > alpha
+        alpha = score
+    end
+  end
+  best_value
+end
