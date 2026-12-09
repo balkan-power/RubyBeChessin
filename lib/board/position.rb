@@ -1,6 +1,12 @@
 class Position
   attr_accessor :board
   attr_reader :side_to_move, :en_passant_target, :castling_rights
+  PROMOTION_PIECES = {
+    "q" => :queen,
+    "r" => :rook,
+    "b" => :bishop,
+    "n" => :knight
+  }.freeze
 
   def initialize
     # Define 64 empty squares first
@@ -95,6 +101,8 @@ class Position
 
   # All possible legal moves
   def legal_moves
+    promotion_rank = @color == :white ? (56..63) : (0..7)
+
     moves = []
 
     @board.each_with_index do |piece_symbol, from|
@@ -105,16 +113,27 @@ class Position
       next unless color == @side_to_move
 
       piece = case piece_symbol.downcase
-              when "p" then Pawn.new(color)
-              when "n" then Knight.new(color)
-              when "b" then Bishop.new(color)
-              when "r" then Rook.new(color)
-              when "q" then Queen.new(color)
-              when "k" then King.new(color)
-              end
+        when "p" then Pawn.new(color)
+        when "n" then Knight.new(color)
+        when "b" then Bishop.new(color)
+        when "r" then Rook.new(color)
+        when "q" then Queen.new(color)
+        when "k" then King.new(color)
+        end
 
       piece.possible_moves(self, from).each do |move|
-        moves << move if valid_move?(move)
+        if piece_symbol.downcase == "p" && promotion_rank.include?(move.to)
+          # Promote to a knight, bishop, rook, or queen.
+          # Handle pawn promoting to a piece
+          PROMOTION_PIECES.each_value do |promotion_piece|
+            promotion_move = Move.new(move.from, move.to, promotion_piece)
+            moves << promotion_move if valid_move?(promotion_move)
+          end
+        else
+          # Otherwise just make a regular move, advancements, captures, etc.
+          # Basically, anything that isn't a pawn promotion.
+          moves << move if valid_move?(move)
+        end
       end
     end
 
@@ -180,8 +199,20 @@ class Position
     # Remove the piece from its starting square
     @board[move.from] = "."
 
-    # Place the piece on its destination square
-    @board[move.to] = piece
+    # Place the piece on its destination square, check for promotion too
+    @board[move.to] = if move.promote_to
+      promoted_piece = {
+        queen: "Q",
+        rook: "R",
+        bishop: "B",
+        knight: "N"
+      }[move.promote_to]
+
+      # Promote to piece, if black then use downcase to set it to lowercase
+      @side_to_move == :white ? promoted_piece : promoted_piece.downcase
+    else
+      piece
+    end
   end
 
   def switch_turn!
