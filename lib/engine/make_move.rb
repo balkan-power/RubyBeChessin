@@ -1,10 +1,12 @@
 class MakeMove
-  def find_random_move(position)
-    position.legal_moves.sample
+  def self.find_best_move(position)
+    depth = 10
+    warn "Starting search at depth: #{depth}"
+    minimax(position, depth)
   end
 
-  def random_move(position)
-    move = find_random_move(position)
+  def self.play_best_move(position)
+    move = find_best_move(position)
     return nil unless move
 
     position.make_move(move)

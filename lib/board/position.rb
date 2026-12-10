@@ -35,6 +35,8 @@ class Position
     }
 
     @side_to_move = :white
+
+    @move_history = []
   end
 
   # Convert chess coordinates into a square index
@@ -142,6 +144,18 @@ class Position
 
   def make_move(move)
     moving_piece = @board[move.from]
+
+    @move_history << {
+      captured_piece: @board[move.to],
+      en_passant_target: @en_passant_target,
+      side_to_move: @side_to_move,
+      castling_rights: @castling_rights.dup, # Duplicate castling rights so that they can be preserved in move history
+      halfmove_clock: @halfmove_clock,
+      fullmove_number: @fullmove_number,
+      rook_from: nil,
+      rook_to: nil
+    }
+
     previous_en_passant_target = @en_passant_target
 
     piece_name = case moving_piece.downcase
@@ -159,6 +173,7 @@ class Position
     # Capture the pawn using the PREVIOUS en passant target
     if moving_piece.downcase == "p" && move.to == previous_en_passant_target && @board[move.to] == "."
       captured_pawn_square = move.to + (@side_to_move == :white ? -8 : 8)
+      @move_history.last[:captured_piece] = @board[captured_pawn_square]
       @board[captured_pawn_square] = "."
     end
 
@@ -188,8 +203,51 @@ class Position
       @board[rook_from] = "."
     end
 
+    @move_history.last[:rook_from] = rook_from
+    @move_history.last[:rook_to] = rook_to
+
     apply_move!(move)
     switch_turn!
+  end
+
+  def undo_move(move)
+    previous_state = @move_history.pop
+    return unless previous_state
+
+    # Restore the side to move first
+    @side_to_move = previous_state[:side_to_move]
+
+    # Restore the moving piece
+    moving_piece = @board[move.to]
+    @board[move.from] = if move.promote_to
+      @side_to_move == :white ? "P" : "p"
+    else
+      moving_piece
+    end
+
+    # Restore captured piece
+    @board[move.to] = previous_state[:captured_piece]
+
+    # Restore en passant capture
+    if moving_piece.downcase == "p" &&
+      move.to == previous_state[:en_passant_target] &&
+      previous_state[:captured_piece] != "."
+      captured_pawn_square = move.to + (@side_to_move == :white ? -8 : 8)
+      @board[captured_pawn_square] = previous_state[:captured_piece]
+      @board[move.to] = "."
+    end
+
+    # Undo castling rook movement
+    if previous_state[:rook_from]
+      @board[previous_state[:rook_from]] = @board[previous_state[:rook_to]]
+      @board[previous_state[:rook_to]] = "."
+    end
+
+    # Restore position metadata
+    @en_passant_target = previous_state[:en_passant_target]
+    @castling_rights = previous_state[:castling_rights]
+    @halfmove_clock = previous_state[:halfmove_clock]
+    @fullmove_number = previous_state[:fullmove_number]
   end
 
   def apply_move!(move)

@@ -28,6 +28,10 @@ class UCI
         when "go"
           handle_go()
 
+        when "eval"
+          current_score = evaluate(@position)
+          puts "Current evaluation: #{current_score}"
+
         when "quit"
           break
 
@@ -65,7 +69,7 @@ class UCI
   end
 
   def handle_go
-    move = @position.legal_moves.sample
+    move = MakeMove.play_best_move(@position)
     puts move ? "bestmove #{move.into_uci_output}" : "bestmove 0000"
   end
 end
