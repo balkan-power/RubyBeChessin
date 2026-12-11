@@ -2,8 +2,6 @@
 
 _An engine that be chessin fr_
 
-A UCI chess engine written in Ruby.
-
 # Note:
 This engine is still in alpha development.
 
