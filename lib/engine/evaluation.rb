@@ -8,9 +8,9 @@ def evaluate(position)
   # Calculate and return the score
   eval_score = 0
 
-  # Get scores from these helpers
+  # Get evaluation scores from these methods
   eval_score = lazy_eval(position, eval_score)
-  eval_score = pawn_advance_bonus(position, eval_score)
+  eval_score = pawn_position_bonus(position, eval_score)
   
   eval_score /= 100.0
   eval_score
@@ -39,49 +39,55 @@ def lazy_eval(position, eval_score)
 
     end
   end
-  position
   eval_score
 end
 
-def pawn_advance_bonus(position, eval_score)
+def pawn_position_bonus(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
       piece = position.board[rank * 8 + file]
 
-      # Pawn advance bonus
-      case piece
-      # White pawn advance
-      when "P"
-        eval_score += (rank - 1) * 10
-      # Black pawn advance
-      when "p"
-        eval_score -= (6 - rank) * 10
-      end
+      # Ignore anything that isn't a pawn
+      next unless piece == "P" || piece == "p"
 
+      # Bonus for pieces heading towards the centre
+      # Advance bonus rewards pushing pawns 2 squares instead of 1
+      case piece
+      when "P"
+        advance_bonus = (rank - 1) * 10
+        center_bonus = (4 - (file - 3.5).abs) * 10
+        eval_score += advance_bonus + center_bonus
+        warn "adv bonus#{advance_bonus} cen bonus#{center_bonus}"
+      when "p"
+        advance_bonus = (6 - rank) * 10
+        center_bonus = (4 - (file - 3.5).abs) * 10
+        eval_score -= advance_bonus + center_bonus
+        warn "adv bonus#{advance_bonus} cen bonus#{center_bonus}"
+      end
     end
   end
-  position
   eval_score
 end
 
-def knight_attack_bonus(eval_score)
+def knight_attack_bonus(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
       # shitty knight attacked squares bonus that simply doesnt work
 
-      # # Horrible (k)nightmare to just score knight squares attacked bonus
-      # knight = Knight.new(piece == "N" ? :white : :black)
-      # from = rank * 8 + file
-      # attacked_squares = knight.possible_moves(position, from)
-      # # Bonus for each square attacked by a knight
-      # @attacked_squares.each do
-      #   case piece
-      #   when "N"
-      #     eval_score += 7
-      #   when "n"
-      #     eval_score -= 7
-      #   end
-      # end
+      # Horrible (k)nightmare to just score knight squares attacked bonus
+      knight = Knight.new(piece == "N" ? :white : :black)
+      from = rank * 8 + file
+      attacked_squares = knight.possible_moves(position, from)
+      # Bonus for each square attacked by a knight
+      @attacked_squares.each do
+        case piece
+        when "N"
+          eval_score += 7
+        when "n"
+          eval_score -= 7
+        end
+      end
     end
   end
+  eval_score
 end

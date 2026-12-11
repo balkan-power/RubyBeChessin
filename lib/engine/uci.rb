@@ -13,7 +13,7 @@ class UCI
         case command[0]
         when "uci"
           puts "id name RubyBeChessin"
-          puts "id author balkan-power"
+          puts "id author Dimitar Ivanov"
           puts "uciok"
 
         when "isready"
@@ -69,7 +69,7 @@ class UCI
   end
 
   def handle_go
-    move = MakeMove.play_best_move(@position)
+    move = play_best_move(@position)
     puts move ? "bestmove #{move.into_uci_output}" : "bestmove 0000"
   end
 end
