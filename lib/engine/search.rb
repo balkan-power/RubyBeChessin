@@ -12,7 +12,7 @@ def minimax(position, depth)
       best_score = [best_score, score].max
     end
 
-    eval_score
+    best_score
   else
     best_score = Float::INFINITY
     
@@ -29,12 +29,48 @@ def minimax(position, depth)
 end
 
 def find_best_move(position)
-  depth = 8
-  
+  depth = 4
+  # side_to_move = position.side_to_move
+
+  if position.side_to_move == :white
+    best_score = -Float::INFINITY
+  else
+    best_score = Float::INFINITY
+  end
+
+  for move in position.legal_moves do
+    warn "Searching move: #{move.into_uci_output}"
+
+    position.make_move(move)
+    score = minimax(position, depth - 1)
+    warn "#{move.into_uci_output} scores #{score}"
+    
+    if position.side_to_move == :white
+      if best_score < score
+        best_score = score
+        best_move = move
+      end
+    else
+      if best_score > score
+        best_score = score
+        best_move = move
+      end
+    end
+    position.undo_move(move)
+  end
+
+  best_move
 end
 
 def play_best_move(position)
   move = find_best_move(position)
+
+  # If best move can't be found and score remains infinity for some reason,
+  # We play a random legal move because whatever position we're playing is
+  # already lost, but engine returns bestmove 0000 when asked to play these
+  # positions, so just... idfk, js make it fkin work bru JUST PLAY
+  move ||= position.legal_moves.sample
+
   return nil unless move
 
   position.make_move(move)
