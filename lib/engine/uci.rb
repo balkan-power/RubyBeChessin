@@ -13,7 +13,7 @@ class UCI
         case command[0]
         when "uci"
           puts "id name RubyBeChessin"
-          puts "id author balkan-power"
+          puts "id author Dimitar Ivanov"
           puts "uciok"
 
         when "isready"
@@ -27,6 +27,16 @@ class UCI
 
         when "go"
           handle_go()
+
+        when "eval"
+          current_score = evaluate(@position)
+          puts "Current evaluation: #{current_score}"
+
+        when "license" # 'murcican command
+          show_license()
+          
+        when "licence" # bri'ish command
+          show_license()
 
         when "quit"
           break
@@ -65,7 +75,26 @@ class UCI
   end
 
   def handle_go
-    move = @position.legal_moves.sample
+    move = play_best_move(@position)
     puts move ? "bestmove #{move.into_uci_output}" : "bestmove 0000"
+  end
+
+  # it's messy, but it works
+  def show_license
+              puts """
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+"""
   end
 end

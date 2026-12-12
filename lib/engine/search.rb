@@ -1,79 +1,78 @@
-if @side_to_move == :white
-  # Favour white
+def minimax(position, depth)
+  return evaluate(position) if depth == 0
 
-elsif @side_to_move == :black
-  # Favour black
+  if position.side_to_move == :white
+    best_score = -Float::INFINITY
 
+    for move in position.legal_moves do
+      position.make_move(move)
+      score = minimax(position, depth - 1)
+      position.undo_move(move)
+
+      best_score = [best_score, score].max
+    end
+
+    best_score
+  else
+    best_score = Float::INFINITY
+    
+    for move in position.legal_moves do
+      position.make_move(move)
+      score = minimax(position, depth - 1)
+      position.undo_move(move)
+
+      best_score = [best_score, score].min
+    end
+
+    best_score
+  end
 end
 
-def nega_max(position, depth)
-  return eval_for_current_side() if depth == 0
+def find_best_move(position)
+  depth = 4
+  # side_to_move = position.side_to_move
 
-  max = -Float::INFINITY
-  
-  # Generate all legal moves here
-  moves = position.legal_moves
+  if position.side_to_move == :white
+    best_score = -Float::INFINITY
+  else
+    best_score = Float::INFINITY
+  end
 
-  moves.each do |move|
+  for move in position.legal_moves do
+    warn "Searching move: #{move.into_uci_output}"
+
     position.make_move(move)
-
-    score = -nega_max(position, depth - 1)
-
-    position.unmake_move(move)
-
-    max = [score, max].max
-  end
-
-  max
-end
-
-def alpha_beta(alpha, beta, depth_left)
-  if depth_left == 0
-    return quiesce(alpha, beta)
-  end
-  bestValue = -infinity
-    for all moves
-      score = -alpha_beta( -beta, -alpha, depth_left - 1 )
-      if score > best_value
-        bestValue = score
+    score = minimax(position, depth - 1)
+    warn "#{move.into_uci_output} scores #{score}"
+    
+    if position.side_to_move == :white
+      if best_score < score
+        best_score = score
+        best_move = move
       end
-      if score > alpha
-      alpha = score # alpha acts like max in MiniMax
+    else
+      if best_score > score
+        best_score = score
+        best_move = move
       end
     end
-    if score >= beta
-      return best_value # fail soft beta-cutoff, existing the loop here is also fine
-    end
+    position.undo_move(move)
   end
-  best_value
+
+  best_move
 end
 
-def quiesce(alpha, beta)
-  static_eval = evaluate()
+def play_best_move(position)
+  move = find_best_move(position)
 
-  # Stand Pat
-  best_value = static_eval
-  if best_value >= beta
-    return best_value
-  end
-  if best_value > alpha
-    alpha = best_value
-  end
+  # If best move can't be found and score remains infinity for some reason,
+  # We play a random legal move because whatever position we're playing is
+  # already lost, but engine returns bestmove 0000 when asked to play these
+  # positions, so just... idfk, js make it fkin work bru JUST PLAY
+  move ||= position.legal_moves.sample
 
-  until every_capture_has_been_examined do
-    make_capture()
-    score = -quiesce(-beta, -alpha)
-    TakeBackMove();
+  return nil unless move
 
-    if score >= beta
-      return score
-    end
-    if score > best_value
-      best_value = score
-    end
-    if score > alpha
-        alpha = score
-    end
-  end
-  best_value
+  position.make_move(move)
+  move
 end

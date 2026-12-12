@@ -14,7 +14,7 @@ class Move
 
   # Translate a human-readable square into our board index
   def self.square_to_index(square)
-    file = square[0].ord - "a".ord # converts to array index on where the "a" file is
+    file = square[0].ord - "a".ord # converts to array index on where "a" file is
     rank = square[1].to_i # converts to integer
 
     raise ArgumentError, "Invalid square: #{square}" unless square.match?(/\A[a-h][1-8]\z/)
@@ -36,13 +36,14 @@ class Move
   def self.to_uci(text)
     raise ArgumentError, "Invalid move! #{text} is not a valid move in UCI" unless text.match?(/\A[a-h][1-8][a-h][1-8][qrbn]?\z/)
 
-    # Text is first the square, then how many characters will it apply, so let's say it starts at index 0 or index 2 as shown,
-    # then it will ask for 2 characters, occupying index 0 and 1, and then 2 and 3 for the destination.
+    # Text is first the square, then how many characters will it apply,
+    # so let's say it starts at index 0 or index 2 as shown, then it will ask
+    # for 2 characters, occupying index 0 and 1, and then 2 and 3 for the destination.
     from = square_to_index(text[0, 2])
     to = square_to_index(text[2, 2])
     
-    # The final index, 4, will only need one character to tell the pawn what it shall promote to.
-    # If no promotion, then null value and it shall be left alone
+    # The final index, 4, will only need one character to tell the pawn what it
+    # shall promote to. If no promotion, then null value and it shall be left alone
     promote_to = case text[4]
       when "q" then :queen
       when "r" then :rook
@@ -56,6 +57,8 @@ class Move
 
   # Convert a move into UCI coordinate notation
   def into_uci_output
+    from_suffix = "#{self.class.index_to_square(from)}"
+    to_suffix = "#{self.class.index_to_square(to)}"
     # Add promotion to the plethora of moves the engine is capable of making
     promotion_suffix = {
       queen: "q",
@@ -64,7 +67,8 @@ class Move
       knight: "n"
     }[promote_to]
     
-    # promotion_suffix fixes bug where pawn goes to back rank without promoting, which is illegal. 
-    "#{self.class.index_to_square(from)}#{self.class.index_to_square(to)}#{promotion_suffix}"
+    # promotion_suffix fixes bug where pawn goes to back rank without promoting,
+    # which is illegal.
+    "#{from_suffix}#{to_suffix}#{promotion_suffix}"
   end
 end
