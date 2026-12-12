@@ -10,12 +10,13 @@ def evaluate(position)
 
   # Get evaluation scores from these methods
   eval_score = lazy_eval(position, eval_score)
-  eval_score = pawn_position_bonus(position, eval_score)
+  eval_score = pawn_eval(position, eval_score)
   
   eval_score /= 100.0
   eval_score
 end
 
+# Count amount of material on the board
 def lazy_eval(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
@@ -42,7 +43,8 @@ def lazy_eval(position, eval_score)
   eval_score
 end
 
-def pawn_position_bonus(position, eval_score)
+# Assess the quality of pawn positioning
+def pawn_eval(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
       piece = position.board[rank * 8 + file]
@@ -50,19 +52,29 @@ def pawn_position_bonus(position, eval_score)
       # Ignore anything that isn't a pawn
       next unless piece == "P" || piece == "p"
 
+      #
+      # Center bonus first gives the offset to boost score, then 
+      # (file - centre identifier) and make it absolute, then multiply by
+      # current rank
+      #
+      # 3.5 serves to reward d and e files equally. 3 leans d, 4 leans e
+      #
+
+      # Advance bonus reward for every rank forward a pawn goes.
+
       # Bonus for pieces heading towards the centre
       # Advance bonus rewards pushing pawns 2 squares instead of 1
       case piece
       when "P"
         advance_bonus = (rank - 1) * 10
-        center_bonus = (4 - (file - 3.5).abs) * 10
-        eval_score += advance_bonus + center_bonus
-        warn "adv bonus#{advance_bonus} cen bonus#{center_bonus}"
+        centre_bonus = (9 - (file - 3.5).abs) * (rank + 1)
+        eval_score += advance_bonus + centre_bonus
+        warn "adv bonus#{advance_bonus} cen bonus#{centre_bonus}"
       when "p"
         advance_bonus = (6 - rank) * 10
-        center_bonus = (4 - (file - 3.5).abs) * 10
-        eval_score -= advance_bonus + center_bonus
-        warn "adv bonus#{advance_bonus} cen bonus#{center_bonus}"
+        centre_bonus = (9 - (file - 3.5).abs) * (8 - rank)
+        eval_score -= advance_bonus + centre_bonus
+        warn "adv bonus#{advance_bonus} cen bonus#{centre_bonus}"
       end
     end
   end

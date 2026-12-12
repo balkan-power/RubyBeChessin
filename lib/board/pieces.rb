@@ -33,11 +33,14 @@ class Pawn
     end
 
     # Capture an enemy piece normally
-    if (from % 8).positive? && position.board[left_capture] != "." && !friendly_piece?(position.board[left_capture])
+    if (from % 8).positive? && position.board[left_capture] != "."
+    && !friendly_piece?(position.board[left_capture])
       moves << Move.new(from, left_capture)
     end
 
-    if (from % 8) < 7 && position.board[right_capture] != "." && !friendly_piece?(position.board[right_capture])
+    if (from % 8) < 7 && position.board[right_capture] != "."
+    && !friendly_piece?(position.board[right_capture])
+
       moves << Move.new(from, right_capture)
     end
 
