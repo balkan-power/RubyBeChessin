@@ -1,6 +1,6 @@
 # RubyBeChessin
 
-_An engine that be chessin fr_
+_An engine that chesses fr_
 
 # Note:
 This engine is still in alpha development.
