@@ -71,17 +71,15 @@ def pawn_evaluation(position, eval_score)
       # Advance bonus rewards pushing pawns 2 squares instead of 1
       case piece
       when "P"
-        advance_bonus = (rank - 1) * 10
-        centre_bonus = (9 - (file - 3.5).abs) * (rank + 1)
-        combined_bonus = (advance_bonus + centre_bonus)
-        eval_score += combined_bonus
-        # warn "P-adv bonus#{advance_bonus} cen bonus#{centre_bonus}"
+        advance_bonus = (rank - 1) * 30
+        centre_bonus = (9 - (file - 4).abs) * (rank + 1)
+        eval_score += advance_bonus + centre_bonus
+        # warn "P-adv bonus#{advance_bonus} cen bonus#{centre_bonus} file#{file} rank#{rank}"
       when "p"
-        advance_bonus = (6 - rank) * 10
-        centre_bonus = (9 - (file - 3.5).abs) * (8 - rank)
-        combined_bonus = (advance_bonus + centre_bonus)
-        eval_score -= combined_bonus
-        # warn "p-adv bonus#{advance_bonus} cen bonus#{centre_bonus}"
+        advance_bonus = (6 - rank) * 30
+        centre_bonus = (9 - (file - 4).abs) * (8 - rank)
+        eval_score -= advance_bonus + centre_bonus
+        # warn "p-adv bonus#{advance_bonus} cen bonus#{centre_bonus} file#{file} rank#{rank}"
       end
     end
   end
