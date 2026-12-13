@@ -8,8 +8,20 @@ class Pawn
   def possible_moves(position, from)
     direction = @color == :white ? 8 : -8
     start_rank = @color == :white ? 2 : 7
-
     moves = []
+
+    # A pawn cannot move beyond the board
+    return moves if (@color == :white && (from / 8) == 7) ||
+                    (@color == :black && (from / 8) == 0)
+    
+    # The above code ends up fixing:
+    #
+    # position startpos moves e2e4 b7b6 f1c4 g8h6 g1f3 a7a6 f3g5 c7c5
+    # d1h5 d8c7 g5f7 d7d6 f7h6 g7g6 c4f7 e8d7 h5g4 d7d8 f7e6 d8e8
+    # h2h4 f8g7 h4h5 b6b5 h5g6 g7h6 g6h7
+    #
+    # from crashing the engine like this
+    # RubyBeChessin error: NoMethodError: undefined method 'match?' for nil
 
     # A pawn can move forward if the square is empty
     one_forward = from + direction
@@ -40,7 +52,6 @@ class Pawn
 
     if (from % 8) < 7 && position.board[right_capture] != "."
     && !friendly_piece?(position.board[right_capture])
-
       moves << Move.new(from, right_capture)
     end
 
