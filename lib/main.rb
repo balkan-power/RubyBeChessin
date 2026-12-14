@@ -5,7 +5,7 @@ require_relative "engine/evaluation"
 require_relative "engine/search"
 require_relative "engine/uci"
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 
 # Run the engine under UCI
 

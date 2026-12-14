@@ -1,15 +1,20 @@
-def minimax(position, depth)
-  return evaluate(position) if depth == 0
-
+def minimax(position, depth, alpha, beta)
+  return evaluate(position) if depth <= 0
+  
   if position.side_to_move == :white
     best_score = -Float::INFINITY
 
     for move in position.legal_moves do
       position.make_move(move)
-      score = minimax(position, depth - 1)
+
+      score = minimax(position, depth - 1, alpha, beta)
+
       position.undo_move(move)
 
+      break if alpha >= beta
+
       best_score = [best_score, score].max
+      alpha = [alpha, best_score].max
     end
 
     best_score
@@ -18,10 +23,15 @@ def minimax(position, depth)
     
     for move in position.legal_moves do
       position.make_move(move)
-      score = minimax(position, depth - 1)
+
+      score = minimax(position, depth - 1, alpha, beta)
+
       position.undo_move(move)
 
+      break if alpha >= beta
+
       best_score = [best_score, score].min
+      beta = [beta, best_score].min
     end
 
     best_score
@@ -29,9 +39,12 @@ def minimax(position, depth)
 end
 
 def find_best_move(position)
-  depth = 4
-  side_to_move = position.side_to_move # init side to move as variable\
+  depth = 5
+  side_to_move = position.side_to_move # init side to move as variable
   best_moves = []
+  
+  alpha = -Float::INFINITY
+  beta = Float::INFINITY
 
   if side_to_move == :white
     best_score = -Float::INFINITY
@@ -42,16 +55,16 @@ def find_best_move(position)
   for move in position.legal_moves do
 
     position.make_move(move)
-    score = minimax(position, depth - 1)
+    score = minimax(position, depth - 1, alpha, beta)
     warn "#{move.into_uci_output} scores #{score}"
     
     if side_to_move == :white
       if best_score < score
         # When a move scores better than the current best:
-        best_score = score
+        best_score = [best_score, score].max
+        alpha = [alpha, best_score].max
+        break if alpha >= beta
         best_moves = [move]
-
-      # When a move ties the current best:
       elsif score == best_score
         # Equal score: add this move to the list
         best_moves << move
@@ -59,21 +72,20 @@ def find_best_move(position)
     elsif side_to_move == :black
       if best_score > score
         # When a move scores better than the current best:
-        best_score = score
+        best_score = [best_score, score].min
+        beta = [beta, best_score].min
+        break if alpha >= beta
         best_moves = [move]
-
-      # When a move ties the current best:
       elsif score == best_score
         # Equal score: add this move to the list
         best_moves << move
       end
     end
 
-    best_move = best_moves.sample
-
     position.undo_move(move)
   end
 
+  best_move = best_moves.sample
   best_move
 end
 

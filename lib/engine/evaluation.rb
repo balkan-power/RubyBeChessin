@@ -11,6 +11,7 @@ def evaluate(position)
   # Get evaluation scores from these methods
   eval_score = material_count(position, eval_score)
   eval_score = pawn_evaluation(position, eval_score)
+  eval_score = knight_evaluation(position, eval_score)
   
   eval_score /= 100.0
   eval_score
@@ -45,11 +46,24 @@ def material_count(position, eval_score)
   eval_score
 end
 
+# Square values for the pawns
+PAWN_PIECE_TABLE = [
+   0,  0,  0,  0,  0,  0,  0,  0,
+  50, 50, 50, 50, 50, 50, 50, 50,
+  10, 10, 20, 30, 30, 20, 10, 10,
+   5,  5, 10, 25, 25, 10,  5,  5,
+   0,  0,  0, 20, 20,  0,  0,  0,
+   5, -5,-20,  0,  0,-20, -5,  5,
+   5, 10, 10,-20,-20, 10, 10,  5,
+   0,  0,  0,  0,  0,  0,  0,  0
+].freeze
+
 # Assess the quality of pawn positioning
 def pawn_evaluation(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
       piece = position.board[rank * 8 + file]
+      square = rank * 8 + file
 
       # Ignore anything that isn't a pawn
       next unless piece == "P" || piece == "p"
@@ -71,14 +85,14 @@ def pawn_evaluation(position, eval_score)
       # Advance bonus rewards pushing pawns 2 squares instead of 1
       case piece
       when "P"
-        advance_bonus = (rank - 1) * 30
-        centre_bonus = (9 - (file - 4).abs) * (rank + 1)
-        eval_score += advance_bonus + centre_bonus
+        advance_bonus = (rank - 1) * 10
+        centre_bonus = (9 - (file - 3.5).abs) * (rank + 1)
+        eval_score += advance_bonus + centre_bonus + PAWN_PIECE_TABLE[square ^ 56]
         # warn "P-adv bonus#{advance_bonus} cen bonus#{centre_bonus} file#{file} rank#{rank}"
       when "p"
-        advance_bonus = (6 - rank) * 30
-        centre_bonus = (9 - (file - 4).abs) * (8 - rank)
-        eval_score -= advance_bonus + centre_bonus
+        advance_bonus = (6 - rank) * 10
+        centre_bonus = (9 - (file - 3.5).abs) * (8 - rank)
+        eval_score -= advance_bonus + centre_bonus + PAWN_PIECE_TABLE[square]
         # warn "p-adv bonus#{advance_bonus} cen bonus#{centre_bonus} file#{file} rank#{rank}"
       end
     end
@@ -86,23 +100,30 @@ def pawn_evaluation(position, eval_score)
   eval_score
 end
 
-def knight_attack_bonus(position, eval_score)
+# Square values for the knight
+KNIGHT_PIECE_TABLE = [
+  -50, -40, -30, -30, -30, -30, -40, -50,
+  -40, -20,   0,   0,   0,   0, -20, -40,
+  -30,   0,  10,  15,  15,  10,   0, -30,
+  -30,   5,  15,  20,  20,  15,   5, -30,
+  -30,   0,  15,  20,  20,  15,   0, -30,
+  -30,   5,  10,  15,  15,  10,   5, -30,
+  -40, -20,   0,   5,   5,   0, -20, -40,
+  -50, -40, -30, -30, -30, -30, -40, -50
+].freeze
+
+# Assess the quality of knight positioning
+def knight_evaluation(position, eval_score)
   7.downto(0) do |rank|
     8.times do |file|
-      # shitty knight attacked squares bonus that simply doesnt work
+      piece = position.board[rank * 8 + file]
+      square = rank * 8 + file
 
-      # Horrible (k)nightmare to just score knight squares attacked bonus
-      knight = Knight.new(piece == "N" ? :white : :black)
-      from = rank * 8 + file
-      attacked_squares = knight.possible_moves(position, from)
-      # Bonus for each square attacked by a knight
-      @attacked_squares.each do
-        case piece
-        when "N"
-          eval_score += 7
-        when "n"
-          eval_score -= 7
-        end
+      case piece
+      when "N"
+        eval_score += KNIGHT_PIECE_TABLE[square ^ 56]
+      when "n"
+        eval_score -= KNIGHT_PIECE_TABLE[square]
       end
     end
   end
